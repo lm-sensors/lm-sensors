@@ -430,13 +430,14 @@ sensors_get_all_subfeatures(const sensors_chip_name *name,
 	if (*nr < feature->first_subfeature)
 		*nr = feature->first_subfeature;
 
-	if (*nr >= chip->subfeature_count)
-		return NULL;	/* end of list */
-	subfeature = &chip->subfeature[(*nr)++];
-	if (subfeature->mapping == feature->number &&
-	    !subfeatures_get_ignored(name, subfeature))
-		return subfeature;
-	return NULL;	/* end of subfeature list */
+	while (*nr < chip->subfeature_count) {
+		subfeature = &chip->subfeature[(*nr)++];
+		if (subfeature->mapping != feature->number)
+			return NULL;	/* end of subfeature list */
+		if (!subfeatures_get_ignored(name, subfeature))
+			return subfeature;
+	}
+	return NULL;	/* end of list */
 }
 
 const sensors_subfeature *
