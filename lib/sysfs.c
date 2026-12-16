@@ -145,6 +145,8 @@ double get_type_scaling(sensors_subfeature_type type)
 	   that need their own multiplier */
 	switch (type) {
 	case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL:
+	case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL_MIN:
+	case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL_MAX:
 	case SENSORS_SUBFEATURE_VID:
 	case SENSORS_SUBFEATURE_TEMP_OFFSET:
 		return 1000;
@@ -178,9 +180,13 @@ sensors_quantity sensors_get_subfeature_quantity(sensors_subfeature_type type)
 		case SENSORS_SUBFEATURE_FAN_PULSES:
 		case SENSORS_SUBFEATURE_TEMP_TYPE:
 		case SENSORS_SUBFEATURE_TEMP_OFFSET:
+		case SENSORS_SUBFEATURE_POWER_ACCURACY:
 		case SENSORS_SUBFEATURE_PWM_MODE:
+		case SENSORS_SUBFEATURE_PWM_AUTO_CHANNELS_TEMP:
 			return SENSORS_QUANTITY_NONE;
 		case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL:
+		case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL_MIN:
+		case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL_MAX:
 			return SENSORS_QUANTITY_INTERVAL;
 		case SENSORS_SUBFEATURE_PWM_FREQ:
 			return SENSORS_QUANTITY_FREQ;
@@ -194,7 +200,9 @@ sensors_quantity sensors_get_subfeature_quantity(sensors_subfeature_type type)
 		case SENSORS_SUBFEATURE_FAN_ALARM:
 		case SENSORS_SUBFEATURE_TEMP_ALARM:
 		case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL:
+		case SENSORS_SUBFEATURE_ENERGY_ENABLE:
 		case SENSORS_SUBFEATURE_CURR_ALARM:
+		case SENSORS_SUBFEATURE_HUMIDITY_ALARM:
 		case SENSORS_SUBFEATURE_PWM_ENABLE:
 		case SENSORS_SUBFEATURE_INTRUSION_ALARM:
 		case SENSORS_SUBFEATURE_BEEP_ENABLE:
@@ -213,7 +221,7 @@ sensors_quantity sensors_get_subfeature_quantity(sensors_subfeature_type type)
 		case SENSORS_SUBFEATURE_CURR_INPUT:
 			return SENSORS_QUANTITY_CURRENT;
 		case SENSORS_SUBFEATURE_HUMIDITY_INPUT:
-			return SENSORS_QUANTITY_VOLTAGE;
+			return SENSORS_QUANTITY_HUMIDITY;
 		case SENSORS_SUBFEATURE_PWM_IO:
 			return SENSORS_QUANTITY_PWM;
 		case SENSORS_SUBFEATURE_FREQ_INPUT:
@@ -330,6 +338,9 @@ static const struct subfeature_type_match temp_matches[] = {
 	{ "type", SENSORS_SUBFEATURE_TEMP_TYPE },
 	{ "offset", SENSORS_SUBFEATURE_TEMP_OFFSET },
 	{ "beep", SENSORS_SUBFEATURE_TEMP_BEEP },
+	{ "rated_min", SENSORS_SUBFEATURE_TEMP_RATED_MIN },
+	{ "rated_max", SENSORS_SUBFEATURE_TEMP_RATED_MAX },
+	{ "enable", SENSORS_SUBFEATURE_TEMP_ENABLE },
 	{ NULL, 0 }
 };
 
@@ -350,6 +361,12 @@ static const struct subfeature_type_match in_matches[] = {
 	{ "beep", SENSORS_SUBFEATURE_IN_BEEP },
 	{ "rated_min", SENSORS_SUBFEATURE_IN_RATED_MIN },
 	{ "rated_max", SENSORS_SUBFEATURE_IN_RATED_MAX },
+	{ "lemergency", SENSORS_SUBFEATURE_IN_LEMERGENCY },
+	{ "emergency", SENSORS_SUBFEATURE_IN_EMERGENCY },
+	{ "lemergency_alarm", SENSORS_SUBFEATURE_IN_LEMERGENCY_ALARM },
+	{ "emergency_alarm", SENSORS_SUBFEATURE_IN_EMERGENCY_ALARM },
+	{ "fault", SENSORS_SUBFEATURE_IN_FAULT },
+	{ "enable", SENSORS_SUBFEATURE_IN_ENABLE },
 	{ NULL, 0 }
 };
 
@@ -364,6 +381,8 @@ static const struct subfeature_type_match fan_matches[] = {
 	{ "max_alarm", SENSORS_SUBFEATURE_FAN_MAX_ALARM },
 	{ "fault", SENSORS_SUBFEATURE_FAN_FAULT },
 	{ "beep", SENSORS_SUBFEATURE_FAN_BEEP },
+	{ "target", SENSORS_SUBFEATURE_FAN_TARGET },
+	{ "enable", SENSORS_SUBFEATURE_FAN_ENABLE },
 	{ NULL, 0 }
 };
 
@@ -389,11 +408,20 @@ static const struct subfeature_type_match power_matches[] = {
 	{ "average_interval", SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL },
 	{ "rated_min", SENSORS_SUBFEATURE_POWER_RATED_MIN },
 	{ "rated_max", SENSORS_SUBFEATURE_POWER_RATED_MAX },
+	{ "average_min", SENSORS_SUBFEATURE_POWER_AVERAGE_MIN },
+	{ "average_max", SENSORS_SUBFEATURE_POWER_AVERAGE_MAX },
+	{ "cap_min", SENSORS_SUBFEATURE_POWER_CAP_MIN },
+	{ "cap_max", SENSORS_SUBFEATURE_POWER_CAP_MAX },
+	{ "average_interval_min", SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL_MIN },
+	{ "average_interval_max", SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL_MAX },
+	{ "accuracy", SENSORS_SUBFEATURE_POWER_ACCURACY },
+	{ "enable", SENSORS_SUBFEATURE_POWER_ENABLE },
 	{ NULL, 0 }
 };
 
 static const struct subfeature_type_match energy_matches[] = {
 	{ "input", SENSORS_SUBFEATURE_ENERGY_INPUT },
+	{ "enable", SENSORS_SUBFEATURE_ENERGY_ENABLE },
 	{ NULL, 0 }
 };
 
@@ -414,11 +442,25 @@ static const struct subfeature_type_match curr_matches[] = {
 	{ "beep", SENSORS_SUBFEATURE_CURR_BEEP },
 	{ "rated_min", SENSORS_SUBFEATURE_CURR_RATED_MIN },
 	{ "rated_max", SENSORS_SUBFEATURE_CURR_RATED_MAX },
+	{ "emergency", SENSORS_SUBFEATURE_CURR_EMERGENCY },
+	{ "emergency_alarm", SENSORS_SUBFEATURE_CURR_EMERGENCY_ALARM },
+	{ "enable", SENSORS_SUBFEATURE_CURR_ENABLE },
 	{ NULL, 0 }
 };
 
 static const struct subfeature_type_match humidity_matches[] = {
 	{ "input", SENSORS_SUBFEATURE_HUMIDITY_INPUT },
+	{ "min", SENSORS_SUBFEATURE_HUMIDITY_MIN },
+	{ "min_hyst", SENSORS_SUBFEATURE_HUMIDITY_MIN_HYST },
+	{ "max", SENSORS_SUBFEATURE_HUMIDITY_MAX },
+	{ "max_hyst", SENSORS_SUBFEATURE_HUMIDITY_MAX_HYST },
+	{ "rated_min", SENSORS_SUBFEATURE_HUMIDITY_RATED_MIN },
+	{ "rated_max", SENSORS_SUBFEATURE_HUMIDITY_RATED_MAX },
+	{ "alarm", SENSORS_SUBFEATURE_HUMIDITY_ALARM },
+	{ "min_alarm", SENSORS_SUBFEATURE_HUMIDITY_MIN_ALARM },
+	{ "max_alarm", SENSORS_SUBFEATURE_HUMIDITY_MAX_ALARM },
+	{ "fault", SENSORS_SUBFEATURE_HUMIDITY_FAULT },
+	{ "enable", SENSORS_SUBFEATURE_HUMIDITY_ENABLE },
 	{ NULL, 0 }
 };
 
@@ -426,6 +468,7 @@ static const struct subfeature_type_match pwm_matches[] = {
 	{ "enable", SENSORS_SUBFEATURE_PWM_ENABLE },
 	{ "mode", SENSORS_SUBFEATURE_PWM_MODE },
 	{ "freq", SENSORS_SUBFEATURE_PWM_FREQ },
+	{ "auto_channels_temp", SENSORS_SUBFEATURE_PWM_AUTO_CHANNELS_TEMP },
 	{ NULL, 0 }
 };
 

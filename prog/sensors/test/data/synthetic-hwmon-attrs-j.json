@@ -1,0 +1,66 @@
+{
+  "nct6798-isa-0290": {
+    "Adapter": "ISA adapter",
+    "curr1": {
+      "curr1_emergency": 45.000000,
+      "curr1_emergency_alarm": 0.000000,
+      "curr1_enable": 1.000000,
+      "curr1_input": 12.500000
+    },
+    "energy1": {
+      "energy1_enable": 1.000000,
+      "energy1_input": 123.456000
+    },
+    "fan1": {
+      "fan1_enable": 1.000000,
+      "fan1_input": 1400.000000,
+      "fan1_target": 1500.000000
+    },
+    "humidity1": {
+      "humidity1_alarm": 0.000000,
+      "humidity1_enable": 1.000000,
+      "humidity1_fault": 0.000000,
+      "humidity1_input": 45.200000,
+      "humidity1_max": 80.000000,
+      "humidity1_max_alarm": 0.000000,
+      "humidity1_max_hyst": 78.000000,
+      "humidity1_min": 20.000000,
+      "humidity1_min_alarm": 0.000000,
+      "humidity1_min_hyst": 22.000000,
+      "humidity1_rated_max": 100.000000,
+      "humidity1_rated_min": 0.000000
+    },
+    "in0": {
+      "in0_emergency": 1.600000,
+      "in0_emergency_alarm": 0.000000,
+      "in0_enable": 1.000000,
+      "in0_fault": 0.000000,
+      "in0_input": 1.200000,
+      "in0_lemergency": 0.800000,
+      "in0_lemergency_alarm": 0.000000
+    },
+    "power1": {
+      "power1_accuracy": 98.000000,
+      "power1_average": 65.000000,
+      "power1_average_interval": 1.000000,
+      "power1_average_interval_max": 10.000000,
+      "power1_average_interval_min": 0.100000,
+      "power1_average_max": 120.000000,
+      "power1_average_min": 10.000000,
+      "power1_cap_max": 142.000000,
+      "power1_cap_min": 15.000000,
+      "power1_enable": 1.000000
+    },
+    "pwm1": {
+      "pwm1": 49.803922,
+      "pwm1_auto_channels_temp": 5.000000,
+      "pwm1_enable": 2.000000
+    },
+    "temp1": {
+      "temp1_enable": 1.000000,
+      "temp1_input": 35.500000,
+      "temp1_rated_max": 95.000000,
+      "temp1_rated_min": 0.000000
+    }
+  }
+}
