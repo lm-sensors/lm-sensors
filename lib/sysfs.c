@@ -29,6 +29,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <limits.h>
+#include <math.h>
 #include <errno.h>
 #include <dirent.h>
 #include "data.h"
@@ -213,7 +214,7 @@ sensors_quantity sensors_get_subfeature_quantity(sensors_subfeature_type type)
 		case SENSORS_SUBFEATURE_CURR_INPUT:
 			return SENSORS_QUANTITY_CURRENT;
 		case SENSORS_SUBFEATURE_HUMIDITY_INPUT:
-			return SENSORS_QUANTITY_VOLTAGE;
+			return SENSORS_QUANTITY_HUMIDITY;
 		case SENSORS_SUBFEATURE_PWM_IO:
 			return SENSORS_QUANTITY_PWM;
 		case SENSORS_SUBFEATURE_FREQ_INPUT:
@@ -1146,7 +1147,12 @@ int sensors_write_sysfs_attr(const sensors_chip_name *name,
 		int res, err = 0;
 
 		value *= get_type_scaling(subfeature->type);
-		res = fprintf(f, "%d", (int) value);
+		if (!isfinite(value) || value < (double)LLONG_MIN ||
+		    value >= (double)LLONG_MAX) {
+			fclose(f);
+			return -SENSORS_ERR_ACCESS_W;
+		}
+		res = fprintf(f, "%lld", llround(value));
 		if (res == -EIO)
 			err = -SENSORS_ERR_IO;
 		else if (res < 0)

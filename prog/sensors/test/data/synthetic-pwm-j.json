@@ -1,0 +1,38 @@
+{
+  "nct6798-isa-0290": {
+    "Adapter": "ISA adapter",
+    "fan1": {
+      "fan1_alarm": 0.000000,
+      "fan1_input": 1400.000000,
+      "fan1_min": 0.000000
+    },
+    "humidity1": {
+      "humidity1_input": 45.200000
+    },
+    "in0": {
+      "in0_input": 1.000000,
+      "in0_max": 1.500000,
+      "in0_min": 0.500000
+    },
+    "pwm1": {
+      "pwm1": 0.000000,
+      "pwm1_enable": 0.000000,
+      "pwm1_mode": 1.000000
+    },
+    "pwm2": {
+      "pwm2": 30.196078,
+      "pwm2_enable": 1.000000,
+      "pwm2_mode": 1.000000
+    },
+    "pwm3": {
+      "pwm3": 49.803922,
+      "pwm3_enable": 5.000000,
+      "pwm3_mode": 1.000000
+    },
+    "pwm4": {
+      "pwm4": 100.000000,
+      "pwm4_enable": 2.000000,
+      "pwm4_mode": 0.000000
+    }
+  }
+}

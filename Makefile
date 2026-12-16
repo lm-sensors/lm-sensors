@@ -229,6 +229,9 @@ test-sensors:: prog/sensors/sensors
 	LD_LIBRARY_PATH=lib SENSORS_SYSFS_ROOT=prog/sensors/test/data/laptop prog/sensors/sensors -c /dev/null -j | jq -S | diff -u prog/sensors/test/data/laptop-j.json -
 	LD_LIBRARY_PATH=lib SENSORS_SYSFS_ROOT=prog/sensors/test/data/laptop-err prog/sensors/sensors -c /dev/null -J | jq -S | diff -u prog/sensors/test/data/laptop-err.json -
 	LD_LIBRARY_PATH=lib SENSORS_SYSFS_ROOT=prog/sensors/test/data/laptop-err prog/sensors/sensors -c /dev/null -j | jq -S | diff -u prog/sensors/test/data/laptop-err-j.json -
+	LD_LIBRARY_PATH=lib SENSORS_SYSFS_ROOT=prog/sensors/test/data/synthetic-pwm prog/sensors/sensors -c /dev/null -J | jq -S | diff -u prog/sensors/test/data/synthetic-pwm.json -
+	LD_LIBRARY_PATH=lib SENSORS_SYSFS_ROOT=prog/sensors/test/data/synthetic-pwm prog/sensors/sensors -c /dev/null -j | jq -S | diff -u prog/sensors/test/data/synthetic-pwm-j.json -
+	LD_LIBRARY_PATH=lib SENSORS_SYSFS_ROOT=prog/sensors/test/data/synthetic-pwm prog/sensors/sensors -c prog/sensors/test/data/synthetic-pwm-ignore.conf -J | jq -S | diff -u prog/sensors/test/data/synthetic-pwm-ignore.json -
 
 user ::
 user_install::

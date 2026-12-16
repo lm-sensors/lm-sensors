@@ -1,0 +1,101 @@
+{
+  "nct6798-isa-0290": {
+    "Adapter": "ISA adapter",
+    "fan1": {
+      "alarm": {
+        "quantity": "boolean",
+        "value": 0
+      },
+      "input": {
+        "quantity": "speed",
+        "unit": "RPM",
+        "value": 1400
+      },
+      "min": {
+        "quantity": "speed",
+        "unit": "RPM",
+        "value": 0
+      }
+    },
+    "humidity1": {
+      "input": {
+        "quantity": "humidity",
+        "unit": "%RH",
+        "value": 45.2
+      }
+    },
+    "in0": {
+      "input": {
+        "quantity": "voltage",
+        "unit": "V",
+        "value": 1
+      },
+      "max": {
+        "quantity": "voltage",
+        "unit": "V",
+        "value": 1.5
+      },
+      "min": {
+        "quantity": "voltage",
+        "unit": "V",
+        "value": 0.5
+      }
+    },
+    "pwm1": {
+      "enable": {
+        "quantity": "boolean",
+        "value": 0
+      },
+      "mode": {
+        "value": 1
+      },
+      "pwm1": {
+        "quantity": "pwm",
+        "unit": "%",
+        "value": 0
+      }
+    },
+    "pwm2": {
+      "enable": {
+        "quantity": "boolean",
+        "value": 1
+      },
+      "mode": {
+        "value": 1
+      },
+      "pwm2": {
+        "quantity": "pwm",
+        "unit": "%",
+        "value": 30.19607843137255
+      }
+    },
+    "pwm3": {
+      "enable": {
+        "quantity": "boolean",
+        "value": 5
+      },
+      "mode": {
+        "value": 1
+      },
+      "pwm3": {
+        "quantity": "pwm",
+        "unit": "%",
+        "value": 49.80392156862745
+      }
+    },
+    "pwm4": {
+      "enable": {
+        "quantity": "boolean",
+        "value": 2
+      },
+      "mode": {
+        "value": 0
+      },
+      "pwm4": {
+        "quantity": "pwm",
+        "unit": "%",
+        "value": 100
+      }
+    }
+  }
+}
