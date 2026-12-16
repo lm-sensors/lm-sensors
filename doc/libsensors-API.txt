@@ -6,6 +6,44 @@ over time. This document summarizes these evolutions so that application
 authors can quickly figure out how to test for the availability of a
 given new feature.
 
+0x511
+* Added standard Linux hwmon scalar subfeatures:
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_IN_LEMERGENCY
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_IN_EMERGENCY
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_IN_LEMERGENCY_ALARM
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_IN_EMERGENCY_ALARM
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_IN_FAULT
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_IN_ENABLE
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_FAN_TARGET
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_FAN_ENABLE
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_TEMP_RATED_MIN
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_TEMP_RATED_MAX
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_TEMP_ENABLE
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_POWER_AVERAGE_MIN
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_POWER_AVERAGE_MAX
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_POWER_CAP_MIN
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_POWER_CAP_MAX
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL_MIN
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL_MAX
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_POWER_ACCURACY
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_POWER_ENABLE
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_ENERGY_ENABLE
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_CURR_EMERGENCY
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_CURR_EMERGENCY_ALARM
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_CURR_ENABLE
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_MIN
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_MIN_HYST
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_MAX
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_MAX_HYST
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_RATED_MIN
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_RATED_MAX
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_ALARM
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_MIN_ALARM
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_MAX_ALARM
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_FAULT
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_HUMIDITY_ENABLE
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_PWM_AUTO_CHANNELS_TEMP
+
 0x510	lm-sensors 3.6.2
 * Added pwm scaling factor
 * Added support for SDIO bus
