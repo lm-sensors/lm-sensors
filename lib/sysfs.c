@@ -213,7 +213,7 @@ sensors_quantity sensors_get_subfeature_quantity(sensors_subfeature_type type)
 		case SENSORS_SUBFEATURE_CURR_INPUT:
 			return SENSORS_QUANTITY_CURRENT;
 		case SENSORS_SUBFEATURE_HUMIDITY_INPUT:
-			return SENSORS_QUANTITY_VOLTAGE;
+			return SENSORS_QUANTITY_HUMIDITY;
 		case SENSORS_SUBFEATURE_PWM_IO:
 			return SENSORS_QUANTITY_PWM;
 		case SENSORS_SUBFEATURE_FREQ_INPUT:
