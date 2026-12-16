@@ -1,0 +1,226 @@
+{
+  "nct6798-isa-0290": {
+    "Adapter": "ISA adapter",
+    "curr1": {
+      "emergency": {
+        "quantity": "current",
+        "unit": "A",
+        "value": 45
+      },
+      "emergency_alarm": {
+        "quantity": "boolean",
+        "value": 0
+      },
+      "enable": {
+        "quantity": "boolean",
+        "value": 1
+      },
+      "input": {
+        "quantity": "current",
+        "unit": "A",
+        "value": 12.5
+      }
+    },
+    "energy1": {
+      "enable": {
+        "quantity": "boolean",
+        "value": 1
+      },
+      "input": {
+        "quantity": "energy",
+        "unit": "J",
+        "value": 123.456
+      }
+    },
+    "fan1": {
+      "enable": {
+        "quantity": "boolean",
+        "value": 1
+      },
+      "input": {
+        "quantity": "speed",
+        "unit": "RPM",
+        "value": 1400
+      },
+      "target": {
+        "quantity": "speed",
+        "unit": "RPM",
+        "value": 1500
+      }
+    },
+    "humidity1": {
+      "alarm": {
+        "quantity": "boolean",
+        "value": 0
+      },
+      "enable": {
+        "quantity": "boolean",
+        "value": 1
+      },
+      "fault": {
+        "quantity": "boolean",
+        "value": 0
+      },
+      "input": {
+        "quantity": "humidity",
+        "unit": "%RH",
+        "value": 45.2
+      },
+      "max": {
+        "quantity": "humidity",
+        "unit": "%RH",
+        "value": 80
+      },
+      "max_alarm": {
+        "quantity": "boolean",
+        "value": 0
+      },
+      "max_hyst": {
+        "quantity": "humidity",
+        "unit": "%RH",
+        "value": 78
+      },
+      "min": {
+        "quantity": "humidity",
+        "unit": "%RH",
+        "value": 20
+      },
+      "min_alarm": {
+        "quantity": "boolean",
+        "value": 0
+      },
+      "min_hyst": {
+        "quantity": "humidity",
+        "unit": "%RH",
+        "value": 22
+      },
+      "rated_max": {
+        "quantity": "humidity",
+        "unit": "%RH",
+        "value": 100
+      },
+      "rated_min": {
+        "quantity": "humidity",
+        "unit": "%RH",
+        "value": 0
+      }
+    },
+    "in0": {
+      "emergency": {
+        "quantity": "voltage",
+        "unit": "V",
+        "value": 1.6
+      },
+      "emergency_alarm": {
+        "quantity": "boolean",
+        "value": 0
+      },
+      "enable": {
+        "quantity": "boolean",
+        "value": 1
+      },
+      "fault": {
+        "quantity": "boolean",
+        "value": 0
+      },
+      "input": {
+        "quantity": "voltage",
+        "unit": "V",
+        "value": 1.2
+      },
+      "lemergency": {
+        "quantity": "voltage",
+        "unit": "V",
+        "value": 0.8
+      },
+      "lemergency_alarm": {
+        "quantity": "boolean",
+        "value": 0
+      }
+    },
+    "power1": {
+      "accuracy": {
+        "value": 98
+      },
+      "average": {
+        "quantity": "power",
+        "unit": "W",
+        "value": 65
+      },
+      "average_interval": {
+        "quantity": "interval",
+        "unit": "s",
+        "value": 1
+      },
+      "average_interval_max": {
+        "quantity": "interval",
+        "unit": "s",
+        "value": 10
+      },
+      "average_interval_min": {
+        "quantity": "interval",
+        "unit": "s",
+        "value": 0.1
+      },
+      "average_max": {
+        "quantity": "power",
+        "unit": "W",
+        "value": 120
+      },
+      "average_min": {
+        "quantity": "power",
+        "unit": "W",
+        "value": 10
+      },
+      "cap_max": {
+        "quantity": "power",
+        "unit": "W",
+        "value": 142
+      },
+      "cap_min": {
+        "quantity": "power",
+        "unit": "W",
+        "value": 15
+      },
+      "enable": {
+        "quantity": "boolean",
+        "value": 1
+      }
+    },
+    "pwm1": {
+      "auto_channels_temp": {
+        "value": 5
+      },
+      "enable": {
+        "quantity": "boolean",
+        "value": 2
+      },
+      "pwm1": {
+        "quantity": "pwm",
+        "unit": "%",
+        "value": 49.80392156862745
+      }
+    },
+    "temp1": {
+      "enable": {
+        "quantity": "boolean",
+        "value": 1
+      },
+      "input": {
+        "quantity": "temperature",
+        "unit": "°C",
+        "value": 35.5
+      },
+      "rated_max": {
+        "quantity": "temperature",
+        "unit": "°C",
+        "value": 95
+      },
+      "rated_min": {
+        "quantity": "temperature",
+        "unit": "°C",
+        "value": 0
+      }
+    }
+  }
+}
