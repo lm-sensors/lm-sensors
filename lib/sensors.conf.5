@@ -128,6 +128,21 @@ now matches only address zero. Use
 to match all ACPI power meters. Other ACPI devices and meters without
 a recognized instance number still use address zero.
 
+Platform power meters with a matching ACPI000D firmware node also use
+.I power_meter\-acpi\-*
+instead of
+.IR power_meter\-isa\-* ,
+even with an explicit configuration file. The old ISA address may differ
+from the ACPI instance number, which can change across boots. For a rule
+targeting one meter, check the name reported by
+.BR sensors (1).
+
+This rule matches all power meters on any bus in old and new versions
+of libsensors.
+.RS
+chip "power_meter\-*"
+.RE
+
 If several chip statements match a specific chip, they are all considered.
 
 .SS LABEL STATEMENT

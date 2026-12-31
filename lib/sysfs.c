@@ -903,12 +903,39 @@ static char* realpath_no_symlink(const char *restrict path,
 	return realpath(path, resolved_path);
 }
 
+/* The ACPI power meter driver moved to the platform bus. Keep its
+   original identity when the platform device has a matching ACPI
+   companion, without changing the naming of other platform devices. */
+static int is_acpi_power_meter(const char *device, const char *name)
+{
+	char path[PATH_MAX], companion[PATH_MAX];
+	struct stat bus, acpi;
+	int len;
+
+	if (acpi_meter_address(name) < 0)
+		return 0;
+	len = snprintf(path, sizeof(path), "%s/firmware_node", device);
+	if (len < 0 || len >= (int)sizeof(path) ||
+	    !realpath_no_symlink(path, companion) ||
+	    strcmp(strrchr(companion, '/') + 1, name))
+		return 0;
+
+	len = snprintf(path, sizeof(path), "%s/subsystem", companion);
+	if (len < 0 || len >= (int)sizeof(path) || stat(path, &bus))
+		return 0;
+	len = snprintf(path, sizeof(path), "%s/bus/acpi", sensors_sysfs_mount);
+	if (len < 0 || len >= (int)sizeof(path) || stat(path, &acpi))
+		return 0;
+	return bus.st_dev == acpi.st_dev && bus.st_ino == acpi.st_ino;
+}
+
 static int find_bus_type(const char *dev_path,
                          const char *dev_name,
                          sensors_chip_features *entry)
 {
 	char linkpath[NAME_MAX];
-	char subsys_path[NAME_MAX], *subsys;
+	char subsys_path[NAME_MAX];
+	const char *subsys;
 	int sub_len;
 	char *my_dev_path = NULL;
 	int ret = 0;
@@ -939,6 +966,10 @@ static int find_bus_type(const char *dev_path,
 			subsys_path[sub_len] = '\0';
 			subsys = strrchr(subsys_path, '/') + 1;
 		}
+		if (subsys && !strcmp(subsys, "platform") &&
+		    !strcmp(entry->chip.prefix, "power_meter") &&
+		    is_acpi_power_meter(my_dev_path, dev_name))
+			subsys = "acpi";
 		ret = classify_device(dev_name, subsys, entry);
 		if (!ret) {
 			snprintf(linkpath, NAME_MAX, "%s/device", my_dev_path);
