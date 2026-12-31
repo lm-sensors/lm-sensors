@@ -774,6 +774,21 @@ int sensors_init_sysfs(void)
 	return 1;
 }
 
+/* Linux names ACPI power meters ACPI000D:NN, with at least two hex digits. */
+static int acpi_meter_address(const char *name)
+{
+	unsigned long addr;
+
+	if (strncmp(name, "ACPI000D:", 9))
+		return -1;
+	name += 9;
+	if (!name[0] || !name[1] || name[strspn(name, "0123456789abcdefABCDEF")])
+		return -1;
+
+	addr = strtoul(name, NULL, 16);
+	return addr <= INT_MAX ? (int)addr : -1;
+}
+
 static int classify_device(const char *dev_name,
                            const char *subsys,
                            sensors_chip_features *entry)
@@ -829,9 +844,11 @@ static int classify_device(const char *dev_name,
 		entry->chip.bus.nr = 0;
 	} else if (subsys && !strcmp(subsys, "acpi")) {
 		entry->chip.bus.type = SENSORS_BUS_TYPE_ACPI;
-		/* For now we assume that acpi devices are unique */
 		entry->chip.bus.nr = 0;
-		entry->chip.addr = 0;
+		entry->chip.addr = !strcmp(entry->chip.prefix, "power_meter") ?
+			acpi_meter_address(dev_name) : 0;
+		if (entry->chip.addr < 0)
+			entry->chip.addr = 0;
 	} else
 	if (subsys && !strcmp(subsys, "hid") &&
 	    sscanf(dev_name, "%x:%x:%x.%x", &bus, &vendor, &product, &id) == 4) {

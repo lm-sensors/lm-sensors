@@ -118,6 +118,16 @@ Any chip at address 0x2d on I2C bus 1	*\-i2c\-1\-2d
 Any chip at address 0x290 on the ISA bus	*\-isa\-0290
 .TE
 
+For ACPI power meters (ACPI000D), the address is the hexadecimal instance
+number assigned by the kernel. For example, ACPI000D:0a appears as
+.IR power_meter\-acpi\-a .
+Older versions used address zero for every ACPI instance.
+.I power_meter\-acpi\-0
+now matches only address zero. Use
+.I power_meter\-acpi\-*
+to match all ACPI power meters. Other ACPI devices and meters without
+a recognized instance number still use address zero.
+
 If several chip statements match a specific chip, they are all considered.
 
 .SS LABEL STATEMENT

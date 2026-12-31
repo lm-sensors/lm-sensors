@@ -1,5 +1,9 @@
 lm-sensors CHANGES file
 -----------------------
+
+git HEAD
+  libsensors: Use ACPI instance numbers instead of zero for power meters
+
 3.6.2 (2024-01-13)
   Move pwm scaling factor from sensors to libsensors
   Add quantity and unit information for sensors

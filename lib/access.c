@@ -61,6 +61,15 @@ static int sensors_match_chip(const sensors_chip_name *chip1,
 	    (chip2->addr != SENSORS_CHIP_NAME_ADDR_ANY))
 		return 0;
 
+	/* ACPI instances are unique only within one hardware ID. Use
+	   the detected path to break ties, never to narrow a wildcard. */
+	if (chip1->bus.type == SENSORS_BUS_TYPE_ACPI &&
+	    chip1->path && chip2->path &&
+	    !sensors_chip_name_has_wildcards(chip1) &&
+	    !sensors_chip_name_has_wildcards(chip2) &&
+	    strcmp(chip1->path, chip2->path))
+		return 0;
+
 	return 1;
 }
 
