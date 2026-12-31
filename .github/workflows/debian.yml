@@ -32,14 +32,16 @@ jobs:
           for dir in base current ; do
           cd ${{ github.workspace }}/$dir
           sed -i -e s/[.]ao\\\>/.lo/g lib/test/Module.mk # Need only one kind of object in all binaries for gcov
-          CFLAGS="-fprofile-arcs -ftest-coverage" LDFLAGS=-lgcov make PROG_EXTRA=sensord BUILD_STATIC_LIB=0
+          # Run the instrumented binaries from the temporary ACPI fixture root.
+          CFLAGS="-fprofile-arcs -ftest-coverage" LDFLAGS=-lgcov make PROG_EXTRA=sensord BUILD_STATIC_LIB=0 \
+            ETCDIR=etc METER_FILE=etc/power-meters
           done
       - name: 🧫 Run tests
         run: |
           for dir in base current ; do
           cd ${{ github.workspace }}/$dir
           ${{ github.workspace }}/lcov-install/bin/lcov --capture --initial --branch-coverage --base $(pwd) --no-external --directory . --output-file coverage0.info
-          make check
+          make check BUILD_STATIC_LIB=0 ACPI_TEST_PREBUILT=1
           done
       - name: 🌨️ Calculate coverage
         run: |

@@ -10,6 +10,7 @@ prog/dump/isaset
 prog/sensord/sensord
 prog/sensors/sensors
 lib/test/test-scanner
+lib/test/test-acpi
 
 # Generated shared objects
 *.a
