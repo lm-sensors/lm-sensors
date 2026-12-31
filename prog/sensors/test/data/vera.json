@@ -1,0 +1,29 @@
+{
+  "power_meter-acpi-0": {
+    "Adapter": "ACPI interface",
+    "energy1": {
+      "average_interval": {
+        "quantity": "interval",
+        "unit": "s",
+        "value": 0.05
+      },
+      "input": {
+        "quantity": "energy",
+        "unit": "J",
+        "value": 22361490.819
+      },
+      "label": "CPU energy"
+    }
+  },
+  "power_meter-acpi-a": {
+    "Adapter": "ACPI interface",
+    "samples1": {
+      "input": {
+        "quantity": "samples",
+        "unit": "samples",
+        "value": 2
+      },
+      "label": "Throttle"
+    }
+  }
+}

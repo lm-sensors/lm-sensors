@@ -134,6 +134,7 @@ typedef struct sensors_bus {
 typedef struct sensors_chip_features {
 	struct sensors_chip_name chip;
 	struct sensors_feature *feature;
+	const sensors_feature *counter;	/* Reclassified ACPI power1, if any */
 	struct sensors_subfeature *subfeature;
 	int feature_count;
 	int subfeature_count;

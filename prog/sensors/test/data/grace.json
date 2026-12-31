@@ -1,0 +1,22 @@
+{
+  "power_meter-acpi-0": {
+    "Adapter": "ACPI interface",
+    "power1": {
+      "average": {
+        "quantity": "power",
+        "unit": "W",
+        "value": 70.535
+      }
+    }
+  },
+  "power_meter-acpi-1": {
+    "Adapter": "ACPI interface",
+    "power1": {
+      "average": {
+        "quantity": "power",
+        "unit": "W",
+        "value": 19.544
+      }
+    }
+  }
+}

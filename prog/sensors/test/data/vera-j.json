@@ -1,0 +1,15 @@
+{
+  "power_meter-acpi-0": {
+    "Adapter": "ACPI interface",
+    "power1": {
+      "power1_average": 22361490.819000,
+      "power1_average_interval": 0.050000
+    }
+  },
+  "power_meter-acpi-a": {
+    "Adapter": "ACPI interface",
+    "power1": {
+      "power1_average": 0.002000
+    }
+  }
+}

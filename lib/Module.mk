@@ -67,6 +67,10 @@ LIBEXTRACLEAN := $(MODULE_DIR)/conf-parse.h $(MODULE_DIR)/conf-parse.c \
 
 LIBHEADERFILES := $(MODULE_DIR)/error.h $(MODULE_DIR)/sensors.h
 
+METER_FILE := $(DATADIR)/lm-sensors/power-meters
+$(MODULE_DIR)/init.lo: LIBCPPFLAGS += -DMETER_FILE='"$(METER_FILE)"'
+$(MODULE_DIR)/init.ao: ARCPPFLAGS += -DMETER_FILE='"$(METER_FILE)"'
+
 # How to create the shared library
 $(MODULE_DIR)/$(LIBSHLIBNAME): $(LIBSHOBJECTS) $(LIB_DIR)/libsensors.map
 	$(CC) -shared -Wl,--version-script=$(LIB_DIR)/libsensors.map -Wl,-soname,$(LIBSHSONAME) -o $@ $(LIBSHOBJECTS) $(ALL_LDFLAGS) -lc -lm
@@ -109,6 +113,8 @@ user :: all-lib
 # Note that some ld.so's put /usr/lib and /lib first, others put them last,
 # so we can't make any assumptions.
 install-lib: all-lib
+	$(MKDIR) $(DESTDIR)$(dir $(METER_FILE))
+	$(INSTALL) -m 644 etc/power-meters $(DESTDIR)$(METER_FILE)
 	$(MKDIR) $(DESTDIR)$(LIBDIR) $(DESTDIR)$(LIBINCLUDEDIR) $(DESTDIR)$(LIBMAN3DIR) $(DESTDIR)$(LIBMAN5DIR)
 	@if [ -z "$(DESTDIR)" -a ! -e "$(LIBDIR)/$(LIBSHSONAME)" ] ; then \
 	     echo '******************************************************************************' ; \
@@ -152,6 +158,7 @@ endif
 user_install :: install-lib
 
 user_uninstall::
+	$(RM) $(DESTDIR)$(METER_FILE)
 	$(RM) $(REMOVELIBSH) $(REMOVELNSO) $(REMOVELNBS)
 ifeq ($(BUILD_STATIC_LIB),1)
 	$(RM) $(REMOVELIBST)

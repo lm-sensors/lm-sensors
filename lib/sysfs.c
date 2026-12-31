@@ -22,6 +22,7 @@
 /* this define needed for strndup() */
 #define _GNU_SOURCE
 
+#include <fcntl.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <sys/vfs.h>
@@ -145,6 +146,9 @@ double get_type_scaling(sensors_subfeature_type type)
 	   that need their own multiplier */
 	switch (type) {
 	case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL:
+	case SENSORS_SUBFEATURE_ENERGY_AVERAGE_INTERVAL:
+	case SENSORS_SUBFEATURE_SAMPLES_AVERAGE_INTERVAL:
+	case SENSORS_SUBFEATURE_SAMPLES_INPUT:
 	case SENSORS_SUBFEATURE_VID:
 	case SENSORS_SUBFEATURE_TEMP_OFFSET:
 		return 1000;
@@ -181,7 +185,11 @@ sensors_quantity sensors_get_subfeature_quantity(sensors_subfeature_type type)
 		case SENSORS_SUBFEATURE_PWM_MODE:
 			return SENSORS_QUANTITY_NONE;
 		case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL:
+		case SENSORS_SUBFEATURE_ENERGY_AVERAGE_INTERVAL:
+		case SENSORS_SUBFEATURE_SAMPLES_AVERAGE_INTERVAL:
 			return SENSORS_QUANTITY_INTERVAL;
+		case SENSORS_SUBFEATURE_SAMPLES_INPUT:
+			return SENSORS_QUANTITY_SAMPLES;
 		case SENSORS_SUBFEATURE_PWM_FREQ:
 			return SENSORS_QUANTITY_FREQ;
 		default:
@@ -240,6 +248,7 @@ static struct {
 	{"humidity", "%RH"},
 	{"pwm", "%"},
 	{"frequency", "Hz"},
+	{"samples", "samples"},
 };
 
 const char *sensors_get_quantity_name(sensors_quantity quant)
@@ -774,6 +783,21 @@ int sensors_init_sysfs(void)
 	return 1;
 }
 
+/* Linux names ACPI power meters ACPI000D:NN, with at least two hex digits. */
+static int acpi_meter_address(const char *name)
+{
+	unsigned long addr;
+
+	if (strncmp(name, "ACPI000D:", 9))
+		return -1;
+	name += 9;
+	if (!name[0] || !name[1] || name[strspn(name, "0123456789abcdefABCDEF")])
+		return -1;
+
+	addr = strtoul(name, NULL, 16);
+	return addr <= INT_MAX ? (int)addr : -1;
+}
+
 static int classify_device(const char *dev_name,
                            const char *subsys,
                            sensors_chip_features *entry)
@@ -829,9 +853,11 @@ static int classify_device(const char *dev_name,
 		entry->chip.bus.nr = 0;
 	} else if (subsys && !strcmp(subsys, "acpi")) {
 		entry->chip.bus.type = SENSORS_BUS_TYPE_ACPI;
-		/* For now we assume that acpi devices are unique */
 		entry->chip.bus.nr = 0;
-		entry->chip.addr = 0;
+		entry->chip.addr = !strcmp(entry->chip.prefix, "power_meter") ?
+			acpi_meter_address(dev_name) : 0;
+		if (entry->chip.addr < 0)
+			entry->chip.addr = 0;
 	} else
 	if (subsys && !strcmp(subsys, "hid") &&
 	    sscanf(dev_name, "%x:%x:%x.%x", &bus, &vendor, &product, &id) == 4) {
@@ -886,12 +912,39 @@ static char* realpath_no_symlink(const char *restrict path,
 	return realpath(path, resolved_path);
 }
 
+/* The ACPI power meter driver moved to the platform bus. Keep its
+   original identity when the platform device has a matching ACPI
+   companion, without changing the naming of other platform devices. */
+static int is_acpi_power_meter(const char *device, const char *name)
+{
+	char path[PATH_MAX], companion[PATH_MAX];
+	struct stat bus, acpi;
+	int len;
+
+	if (acpi_meter_address(name) < 0)
+		return 0;
+	len = snprintf(path, sizeof(path), "%s/firmware_node", device);
+	if (len < 0 || len >= (int)sizeof(path) ||
+	    !realpath_no_symlink(path, companion) ||
+	    strcmp(strrchr(companion, '/') + 1, name))
+		return 0;
+
+	len = snprintf(path, sizeof(path), "%s/subsystem", companion);
+	if (len < 0 || len >= (int)sizeof(path) || stat(path, &bus))
+		return 0;
+	len = snprintf(path, sizeof(path), "%s/bus/acpi", sensors_sysfs_mount);
+	if (len < 0 || len >= (int)sizeof(path) || stat(path, &acpi))
+		return 0;
+	return bus.st_dev == acpi.st_dev && bus.st_ino == acpi.st_ino;
+}
+
 static int find_bus_type(const char *dev_path,
                          const char *dev_name,
                          sensors_chip_features *entry)
 {
 	char linkpath[NAME_MAX];
-	char subsys_path[NAME_MAX], *subsys;
+	char subsys_path[NAME_MAX];
+	const char *subsys;
 	int sub_len;
 	char *my_dev_path = NULL;
 	int ret = 0;
@@ -922,6 +975,10 @@ static int find_bus_type(const char *dev_path,
 			subsys_path[sub_len] = '\0';
 			subsys = strrchr(subsys_path, '/') + 1;
 		}
+		if (subsys && !strcmp(subsys, "platform") &&
+		    !strcmp(entry->chip.prefix, "power_meter") &&
+		    is_acpi_power_meter(my_dev_path, dev_name))
+			subsys = "acpi";
 		ret = classify_device(dev_name, subsys, entry);
 		if (!ret) {
 			snprintf(linkpath, NAME_MAX, "%s/device", my_dev_path);
@@ -946,7 +1003,7 @@ static int sensors_read_one_sysfs_chip(const char *dev_path,
 {
 	int ret = 1;
 	int virtual = 0;
-	sensors_chip_features entry;
+	sensors_chip_features entry = { 0 };
 
 	/* ignore any device without name attribute */
 	if (!(entry.chip.prefix = sysfs_read_attr(hwmon_path, "name")))
@@ -1100,14 +1157,139 @@ int sensors_read_sysfs_bus(void)
 	return 0;
 }
 
-int sensors_read_sysfs_attr(const sensors_chip_name *name,
-			    const sensors_subfeature *subfeature,
+/* Only match a complete, single-line OEM description. ACPI trip points
+   are power limits that the normal subfeature scan does not expose. */
+static sensors_feature_type meter_type(FILE *table, const char *path)
+{
+	static const char * const conflicts[] = {
+		"power1_average_min", "power1_average_max",
+		"power1_cap_min", "power1_cap_max",
+		"energy1_input", "samples1_input",
+	};
+	char info[ATTR_MAX], *line = NULL;
+	sensors_feature_type type = SENSORS_FEATURE_POWER;
+	struct stat st;
+	int dir, fd;
+	ssize_t n, len;
+	size_t i, size = 0;
+	char extra;
+
+	dir = open(path, O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+	if (dir < 0)
+		return type;
+	for (i = 0; i < ARRAY_SIZE(conflicts); i++)
+		if (!fstatat(dir, conflicts[i], &st, AT_SYMLINK_NOFOLLOW) ||
+		    errno != ENOENT)
+			goto out;
+
+	fd = openat(dir, "power1_oem_info", O_RDONLY | O_CLOEXEC | O_NONBLOCK | O_NOFOLLOW);
+	if (fd < 0)
+		goto out;
+	n = -1;
+	if (!fstat(fd, &st) && S_ISREG(st.st_mode)) {
+		n = read(fd, info, sizeof(info));
+		if (n > 0 && read(fd, &extra, 1) != 0)
+			n = -1;
+	}
+	close(fd);
+	if (n < 2 || info[n - 1] != '\n' || memchr(info, '\n', n - 1) ||
+	    memchr(info, '\0', n))
+		goto out;
+
+	rewind(table);
+	while ((len = getline(&line, &size, table)) > 0) {
+		if (len == n + 7 && !memcmp(line, "energy\t", 7) &&
+		    !memcmp(line + 7, info, n))
+			type = SENSORS_FEATURE_ENERGY;
+		else if (len == n + 8 && !memcmp(line, "samples\t", 8) &&
+			 !memcmp(line + 8, info, n))
+			type = SENSORS_FEATURE_SAMPLES;
+		else
+			continue;
+		break;
+	}
+	free(line);
+out:
+	close(dir);
+	return type;
+}
+
+/* ACPI000D provides one average per meter. Keep the original indices and
+   permissions, and leave mixed channels and native inputs untouched. */
+static void detect_counter(sensors_chip_features *chip, FILE *table)
+{
+	sensors_feature *feature;
+	sensors_subfeature *input = NULL, *interval = NULL;
+	sensors_feature_type type;
+	int i;
+
+	for (i = 0; i < chip->subfeature_count; i++) {
+		sensors_subfeature *sf = &chip->subfeature[i];
+
+		if (strcmp(chip->feature[sf->mapping].name, "power1"))
+			continue;
+		if (!strcmp(sf->name, "power1_average"))
+			input = sf;
+		else if (!strcmp(sf->name, "power1_average_interval"))
+			interval = sf;
+		else
+			return;
+	}
+	if (!input || !(input->flags & SENSORS_MODE_R) || (input->flags & SENSORS_MODE_W))
+		return;
+	type = meter_type(table, chip->chip.path);
+	if (type == SENSORS_FEATURE_POWER)
+		return;
+
+	feature = &chip->feature[input->mapping];
+	chip->counter = feature;
+	feature->type = type;
+	free(feature->name);
+	feature->name = strdup(type == SENSORS_FEATURE_ENERGY ? "energy1" : "samples1");
+	if (!feature->name)
+		sensors_fatal_error(__func__, "Out of memory");
+	free(input->name);
+	if (asprintf(&input->name, "%s_input", feature->name) < 0)
+		sensors_fatal_error(__func__, "Out of memory");
+	input->type = type == SENSORS_FEATURE_ENERGY ?
+		SENSORS_SUBFEATURE_ENERGY_INPUT : SENSORS_SUBFEATURE_SAMPLES_INPUT;
+	if (interval) {
+		free(interval->name);
+		if (asprintf(&interval->name, "%s_average_interval", feature->name) < 0)
+			sensors_fatal_error(__func__, "Out of memory");
+		interval->type = type == SENSORS_FEATURE_ENERGY ?
+			SENSORS_SUBFEATURE_ENERGY_AVERAGE_INTERVAL :
+			SENSORS_SUBFEATURE_SAMPLES_AVERAGE_INTERVAL;
+	}
+}
+
+void sensors_detect_power_meters(const char *file)
+{
+	FILE *table = NULL;
+	int i;
+
+	for (i = 0; i < sensors_proc_chips_count; i++) {
+		sensors_chip_features *chip = &sensors_proc_chips[i];
+
+		if (chip->chip.bus.type != SENSORS_BUS_TYPE_ACPI ||
+		    strcmp(chip->chip.prefix, "power_meter"))
+			continue;
+		if (!table && !(table = fopen(file, "r")))
+			return;
+		detect_counter(chip, table);
+	}
+	if (table)
+		fclose(table);
+}
+
+int sensors_read_sysfs_attr(const sensors_chip_name *name, const char *attr,
+			    sensors_subfeature_type type,
 			    double *value)
 {
 	char n[NAME_MAX];
 	FILE *f;
 
-	snprintf(n, NAME_MAX, "%s/%s", name->path, subfeature->name);
+	snprintf(n, NAME_MAX, "%s/%s", name->path, attr);
 	if ((f = fopen(n, "r"))) {
 		int res, err = 0;
 
@@ -1127,25 +1309,25 @@ int sensors_read_sysfs_attr(const sensors_chip_name *name,
 			else
 				return -SENSORS_ERR_ACCESS_R;
 		}
-		*value /= get_type_scaling(subfeature->type);
+		*value /= get_type_scaling(type);
 	} else
 		return -SENSORS_ERR_KERNEL;
 
 	return 0;
 }
 
-int sensors_write_sysfs_attr(const sensors_chip_name *name,
-			     const sensors_subfeature *subfeature,
+int sensors_write_sysfs_attr(const sensors_chip_name *name, const char *attr,
+			     sensors_subfeature_type type,
 			     double value)
 {
 	char n[NAME_MAX];
 	FILE *f;
 
-	snprintf(n, NAME_MAX, "%s/%s", name->path, subfeature->name);
+	snprintf(n, NAME_MAX, "%s/%s", name->path, attr);
 	if ((f = fopen(n, "w"))) {
 		int res, err = 0;
 
-		value *= get_type_scaling(subfeature->type);
+		value *= get_type_scaling(type);
 		res = fprintf(f, "%d", (int) value);
 		if (res == -EIO)
 			err = -SENSORS_ERR_IO;

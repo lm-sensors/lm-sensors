@@ -220,10 +220,19 @@ shellcheck::
 perlcheck::
 	for i in $(PERL_SOURCES) ; do perl -c $$i ; done
 
-test-lib:: lib/test/test-scanner
+SHELLCHECKFILES += prog/sensors/test/test-acpi.sh
+
+.PHONY: test-acpi
+ifeq ($(ACPI_TEST_PREBUILT),1)
+test-acpi: prog/sensors/sensors lib/test/test-acpi
+endif
+test-acpi: all-lib
+	prog/sensors/test/test-acpi.sh "$(MAKE)"
+
+test-lib:: lib/test/test-scanner test-acpi
 	cd lib/test ; ./test-scanner.pl
 
-test-sensors:: prog/sensors/sensors
+test-sensors:: prog/sensors/sensors test-acpi
 	LD_LIBRARY_PATH=lib SENSORS_SYSFS_ROOT=prog/sensors/test/data/laptop prog/sensors/sensors -c /dev/null -J | jq -S | diff -u prog/sensors/test/data/laptop.json -
 	LD_LIBRARY_PATH=lib SENSORS_SYSFS_ROOT=prog/sensors/test/data/laptop prog/sensors/sensors -c /dev/null -J -f | jq -S | diff -u prog/sensors/test/data/laptop.f.json -
 	LD_LIBRARY_PATH=lib SENSORS_SYSFS_ROOT=prog/sensors/test/data/laptop prog/sensors/sensors -c /dev/null -j | jq -S | diff -u prog/sensors/test/data/laptop-j.json -
