@@ -6,6 +6,14 @@ over time. This document summarizes these evolutions so that application
 authors can quickly figure out how to test for the availability of a
 given new feature.
 
+0x511	unreleased
+* Added sample counters and averaging intervals for energy and samples
+  enum sensors_feature_type SENSORS_FEATURE_SAMPLES
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_SAMPLES_INPUT
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_SAMPLES_AVERAGE_INTERVAL
+  enum sensors_subfeature_type SENSORS_SUBFEATURE_ENERGY_AVERAGE_INTERVAL
+  enum sensors_quantity SENSORS_QUANTITY_SAMPLES
+
 0x510	lm-sensors 3.6.2
 * Added pwm scaling factor
 * Added support for SDIO bus

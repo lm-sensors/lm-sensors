@@ -145,6 +145,9 @@ double get_type_scaling(sensors_subfeature_type type)
 	   that need their own multiplier */
 	switch (type) {
 	case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL:
+	case SENSORS_SUBFEATURE_ENERGY_AVERAGE_INTERVAL:
+	case SENSORS_SUBFEATURE_SAMPLES_AVERAGE_INTERVAL:
+	case SENSORS_SUBFEATURE_SAMPLES_INPUT:
 	case SENSORS_SUBFEATURE_VID:
 	case SENSORS_SUBFEATURE_TEMP_OFFSET:
 		return 1000;
@@ -181,7 +184,11 @@ sensors_quantity sensors_get_subfeature_quantity(sensors_subfeature_type type)
 		case SENSORS_SUBFEATURE_PWM_MODE:
 			return SENSORS_QUANTITY_NONE;
 		case SENSORS_SUBFEATURE_POWER_AVERAGE_INTERVAL:
+		case SENSORS_SUBFEATURE_ENERGY_AVERAGE_INTERVAL:
+		case SENSORS_SUBFEATURE_SAMPLES_AVERAGE_INTERVAL:
 			return SENSORS_QUANTITY_INTERVAL;
+		case SENSORS_SUBFEATURE_SAMPLES_INPUT:
+			return SENSORS_QUANTITY_SAMPLES;
 		case SENSORS_SUBFEATURE_PWM_FREQ:
 			return SENSORS_QUANTITY_FREQ;
 		default:
@@ -240,6 +247,7 @@ static struct {
 	{"humidity", "%RH"},
 	{"pwm", "%"},
 	{"frequency", "Hz"},
+	{"samples", "samples"},
 };
 
 const char *sensors_get_quantity_name(sensors_quantity quant)

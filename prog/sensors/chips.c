@@ -737,10 +737,11 @@ static void print_chip_power(const sensors_chip_name *name,
 	printf("\n");
 }
 
-static void print_chip_energy(const sensors_chip_name *name,
-			      const sensors_feature *feature,
-			      int label_size)
+static void print_chip_counter(const sensors_chip_name *name,
+			       const sensors_feature *feature,
+			       int label_size)
 {
+	int energy = feature->type == SENSORS_FEATURE_ENERGY;
 	double val;
 	const sensors_subfeature *sf;
 	char *label;
@@ -754,15 +755,23 @@ static void print_chip_energy(const sensors_chip_name *name,
 	print_label(label, label_size);
 	free(label);
 
-	sf = sensors_get_subfeature(name, feature,
-				    SENSORS_SUBFEATURE_ENERGY_INPUT);
-	if (sf && get_input_value(name, sf, &val) == 0) {
+	sf = sensors_get_subfeature(name, feature, energy ?
+				    SENSORS_SUBFEATURE_ENERGY_INPUT :
+				    SENSORS_SUBFEATURE_SAMPLES_INPUT);
+	if (!sf || get_input_value(name, sf, &val)) {
+		printf("     N/A");
+	} else if (!energy) {
+		printf("%6.15g samples", val);
+	} else {
 		scale_value(&val, &unit);
 		printf("%6.2f %sJ", val, unit);
-	} else {
-		printf("     N/A");
 	}
 
+	sf = sensors_get_subfeature(name, feature, energy ?
+				    SENSORS_SUBFEATURE_ENERGY_AVERAGE_INTERVAL :
+				    SENSORS_SUBFEATURE_SAMPLES_AVERAGE_INTERVAL);
+	if (sf && (sf->flags & SENSORS_MODE_R) && !get_input_value(name, sf, &val))
+		printf(" (interval = %6g s)", val);
 	printf("\n");
 }
 
@@ -1021,7 +1030,8 @@ void print_chip(const sensors_chip_name *name)
 			print_chip_power(name, feature, label_size);
 			break;
 		case SENSORS_FEATURE_ENERGY:
-			print_chip_energy(name, feature, label_size);
+		case SENSORS_FEATURE_SAMPLES:
+			print_chip_counter(name, feature, label_size);
 			break;
 		case SENSORS_FEATURE_CURR:
 			print_chip_curr(name, feature, label_size);
