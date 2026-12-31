@@ -139,6 +139,24 @@ sensors_lookup_feature_nr(const sensors_chip_features *chip, int feat_nr)
 	return chip->feature + feat_nr;
 }
 
+/* Keep sysfs paths and existing label, ignore and interval rules working. */
+static const char *sysfs_name(const sensors_chip_features *chip,
+			      const sensors_subfeature *sf)
+{
+	if (!chip->counter || chip->counter->number != sf->mapping)
+		return sf->name;
+	return sensors_get_subfeature_quantity(sf->type) == SENSORS_QUANTITY_INTERVAL ?
+		"power1_average_interval" : "power1_average";
+}
+
+static const char *sysfs_feature_name(const sensors_chip_features *chip,
+				      const sensors_feature *feature)
+{
+	if (chip && chip->counter && chip->counter->number == feature->number)
+		return "power1";
+	return feature->name;
+}
+
 /* Look up a subfeature by name, and return a pointer to it.
    Do not modify the struct the return value points to! Returns NULL if 
    not found.*/
@@ -148,9 +166,18 @@ sensors_lookup_subfeature_name(const sensors_chip_features *chip,
 {
 	int j;
 
-	for (j = 0; j < chip->subfeature_count; j++)
-		if (!strcmp(chip->subfeature[j].name, name))
-			return chip->subfeature + j;
+	for (j = 0; j < chip->subfeature_count; j++) {
+		const sensors_subfeature *sf = &chip->subfeature[j];
+
+		if (!strcmp(sf->name, name))
+			return sf;
+		/* The interval retains its units. Keep existing set rules,
+		   but never substitute a counter for watts in expressions. */
+		if (chip->counter &&
+		    sensors_get_subfeature_quantity(sf->type) == SENSORS_QUANTITY_INTERVAL &&
+		    !strcmp(sysfs_name(chip, sf), name))
+			return sf;
+	}
 	return NULL;
 }
 
@@ -175,7 +202,8 @@ int sensors_chip_name_has_wildcards(const sensors_chip_name *chip)
 char *sensors_get_label(const sensors_chip_name *name,
 			const sensors_feature *feature)
 {
-	char *label;
+	char *label = NULL;
+	const char *physical;
 	const sensors_chip *chip;
 	char buf[PATH_MAX + 1] = {0};
 	FILE *f;
@@ -184,15 +212,23 @@ char *sensors_get_label(const sensors_chip_name *name,
 	if (sensors_chip_name_has_wildcards(name))
 		return NULL;
 
-	for (chip = NULL; (chip = sensors_for_all_config_chips(name, chip));)
-		for (i = 0; i < chip->labels_count; i++)
+	physical = sysfs_feature_name(sensors_lookup_chip(name), feature);
+	/* Prefer the logical label within the last matching chip block. */
+	for (chip = NULL; (chip = sensors_for_all_config_chips(name, chip));) {
+		for (i = 0; i < chip->labels_count; i++) {
 			if (!strcmp(feature->name, chip->labels[i].name)) {
 				label = chip->labels[i].value;
 				goto sensors_get_label_exit;
 			}
+			if (!label && !strcmp(physical, chip->labels[i].name))
+				label = chip->labels[i].value;
+		}
+		if (label)
+			goto sensors_get_label_exit;
+	}
 
 	/* No user specified label, check for a _label sysfs file */
-	snprintf(buf, sizeof(buf) - 1, "%s/%s_label", name->path, feature->name);
+	snprintf(buf, sizeof(buf) - 1, "%s/%s_label", name->path, physical);
 
 	if ((f = fopen(buf, "r"))) {
 		i = fread(buf, 1, sizeof(buf) - 1, f);
@@ -217,32 +253,17 @@ sensors_get_label_exit:
 	return label;
 }
 
-/* Looks up whether a feature should be ignored. Returns
-   1 if it should be ignored, 0 if not. */
+/* Ignore rules may use the logical or original name. */
 static int sensors_get_ignored(const sensors_chip_name *name,
-			       const sensors_feature *feature)
+			       const char *logical, const char *physical)
 {
 	const sensors_chip *chip;
 	int i;
 
 	for (chip = NULL; (chip = sensors_for_all_config_chips(name, chip));)
 		for (i = 0; i < chip->ignores_count; i++)
-			if (!strcmp(feature->name, chip->ignores[i].name))
-				return 1;
-	return 0;
-}
-
-/* Looks up whether a sub-feature should be ignored. Returns
-   1 if it should be ignored, 0 if not. */
-static int subfeatures_get_ignored(const sensors_chip_name *name,
-                                   const sensors_subfeature *subfeature)
-{
-	const sensors_chip *chip;
-	int i;
-
-	for (chip = NULL; (chip = sensors_for_all_config_chips(name, chip));)
-		for (i = 0; i < chip->ignores_count; i++)
-			if (!strcmp(subfeature->name, chip->ignores[i].name))
+			if (!strcmp(logical, chip->ignores[i].name) ||
+			    (logical != physical && !strcmp(physical, chip->ignores[i].name)))
 				return 1;
 	return 0;
 }
@@ -291,7 +312,8 @@ static int __sensors_get_value(const sensors_chip_name *name, int subfeat_nr,
 			}
 	}
 
-	res = sensors_read_sysfs_attr(name, subfeature, &val);
+	res = sensors_read_sysfs_attr(name, sysfs_name(chip_features, subfeature),
+				   subfeature->type, &val);
 	if (res)
 		return res;
 	if (!expr)
@@ -355,7 +377,8 @@ int sensors_set_value(const sensors_chip_name *name, int subfeat_nr,
 		if ((res = sensors_eval_expr(chip_features, expr,
 					     value, 0, &to_write)))
 			return res;
-	return sensors_write_sysfs_attr(name, subfeature, to_write);
+	return sensors_write_sysfs_attr(name, sysfs_name(chip_features, subfeature),
+				      subfeature->type, to_write);
 }
 
 const sensors_chip_name *sensors_get_detected_chips(const sensors_chip_name
@@ -418,7 +441,8 @@ sensors_get_features(const sensors_chip_name *name, int *nr)
 		return NULL;	/* No such chip */
 
 	while (*nr < chip->feature_count
-	    && sensors_get_ignored(name, &chip->feature[*nr]))
+	    && sensors_get_ignored(name, chip->feature[*nr].name,
+				   sysfs_feature_name(chip, &chip->feature[*nr])))
 		(*nr)++;
 	if (*nr >= chip->feature_count)
 		return NULL;
@@ -443,7 +467,7 @@ sensors_get_all_subfeatures(const sensors_chip_name *name,
 		return NULL;	/* end of list */
 	subfeature = &chip->subfeature[(*nr)++];
 	if (subfeature->mapping == feature->number &&
-	    !subfeatures_get_ignored(name, subfeature))
+	    !sensors_get_ignored(name, subfeature->name, sysfs_name(chip, subfeature)))
 		return subfeature;
 	return NULL;	/* end of subfeature list */
 }
@@ -462,7 +486,8 @@ sensors_get_subfeature(const sensors_chip_name *name,
 	for (i = feature->first_subfeature; i < chip->subfeature_count &&
 	     chip->subfeature[i].mapping == feature->number; i++) {
 		if (chip->subfeature[i].type == type &&
-		    !subfeatures_get_ignored(name, &(chip->subfeature[i])))
+		    !sensors_get_ignored(name, chip->subfeature[i].name,
+					 sysfs_name(chip, &chip->subfeature[i])))
 			return &chip->subfeature[i];
 	}
 	return NULL;	/* No such subfeature */

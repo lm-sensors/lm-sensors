@@ -195,6 +195,8 @@ int sensors_init(FILE *input)
 	} else {
 		const char* name;
 
+		sensors_detect_power_meters(METER_FILE);
+
 		/* No configuration provided, use default */
 		input = fopen(name = DEFAULT_CONFIG_FILE, "r");
 		if (!input && errno == ENOENT)

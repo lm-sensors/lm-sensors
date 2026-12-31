@@ -30,14 +30,16 @@ int sensors_read_sysfs_chips(void);
 
 int sensors_read_sysfs_bus(void);
 
+void sensors_detect_power_meters(const char *file);
+
 /* Read a value out of a sysfs attribute file */
-int sensors_read_sysfs_attr(const sensors_chip_name *name,
-			    const sensors_subfeature *subfeature,
+int sensors_read_sysfs_attr(const sensors_chip_name *name, const char *attr,
+			    sensors_subfeature_type type,
 			    double *value);
 
 /* Write a value to a sysfs attribute file */
-int sensors_write_sysfs_attr(const sensors_chip_name *name,
-			     const sensors_subfeature *subfeature,
+int sensors_write_sysfs_attr(const sensors_chip_name *name, const char *attr,
+			     sensors_subfeature_type type,
 			     double value);
 
 #endif /* def LIB_SENSORS_SYSFS_H */

@@ -610,6 +610,20 @@ the default configuration file. Files with names that start with a dot are
 ignored.
 .RE
 
+.I /usr/share/lm\-sensors/power\-meters
+.RS
+When using the default configuration, libsensors matches the exact
+power1_oem_info string of ACPI power meters against this optional table.
+Known counters appear as energy1 (joules) or samples1 (samples).
+Existing power1 label and ignore rules still apply. The interval can
+still be set using power1_average_interval.
+For these counters, compute rules for power1 no longer apply. Update
+expressions that reference power1_average to use energy1_input or
+samples1_input and account for the new units.
+Supplying an explicit configuration file disables the table.
+The installation prefix may differ on your system.
+.RE
+
 .SH SEE ALSO
 .BR libsensors (3)
 

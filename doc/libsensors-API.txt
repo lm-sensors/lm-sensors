@@ -13,6 +13,7 @@ given new feature.
   enum sensors_subfeature_type SENSORS_SUBFEATURE_SAMPLES_AVERAGE_INTERVAL
   enum sensors_subfeature_type SENSORS_SUBFEATURE_ENERGY_AVERAGE_INTERVAL
   enum sensors_quantity SENSORS_QUANTITY_SAMPLES
+* Added support for classifying power meter readings by OEM information
 
 0x510	lm-sensors 3.6.2
 * Added pwm scaling factor

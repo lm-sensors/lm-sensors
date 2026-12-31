@@ -1,0 +1,13 @@
+# NVIDIA Vera: quantity, tab, exact power1_oem_info text
+energy	Total CPU Energy In uJ socket 0
+energy	Total Energy In uJ socket 0
+samples	Chipthrot TCPc Throttle (samples x1000) socket 0
+samples	Chipthrot TJMAX Throttle (samples x1000) socket 0
+samples	Chipthrot TJAVG Throttle (samples x1000) socket 0
+samples	Chipthrot DDR Throttle (samples x1000) socket 0
+energy	Total CPU Energy In uJ socket 1
+energy	Total Energy In uJ socket 1
+samples	Chipthrot TCPc Throttle (samples x1000) socket 1
+samples	Chipthrot TJMAX Throttle (samples x1000) socket 1
+samples	Chipthrot TJAVG Throttle (samples x1000) socket 1
+samples	Chipthrot DDR Throttle (samples x1000) socket 1
